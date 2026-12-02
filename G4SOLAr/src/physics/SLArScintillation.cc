@@ -538,6 +538,14 @@ G4VParticleChange* SLArScintillation::PostStepDoIt(const G4Track& aTrack,
 
   sum_yields = yield1 + yield2 + yield3;
 
+  // Sanitize MeanNumberOfPhotons and MeanNumberOfIonElectrons
+  if (!std::isfinite(MeanNumberOfPhotons) || MeanNumberOfPhotons < 0.0) {
+    MeanNumberOfPhotons = 0.0; 
+  }
+  if (!std::isfinite(MeanNumberOfIonElectrons) || MeanNumberOfIonElectrons < 0.0) {
+    MeanNumberOfIonElectrons = 0.0;
+  }
+ 
   // Apply scintillation yield scaling factor
   MeanNumberOfPhotons *= fScintScale;
 
@@ -552,6 +560,9 @@ G4VParticleChange* SLArScintillation::PostStepDoIt(const G4Track& aTrack,
     fNumPhotons = G4int(G4Poisson(MeanNumberOfPhotons));
     fNumIonElectrons = G4int(G4Poisson(MeanNumberOfIonElectrons)); 
   }
+
+  if (fNumPhotons < 0) fNumPhotons = 0;
+  if (fNumIonElectrons < 0) fNumIonElectrons = 0;
 
   if (fDoGeneratePhotons) {
     if(fNumPhotons <= 0 || !fStackingFlag)
