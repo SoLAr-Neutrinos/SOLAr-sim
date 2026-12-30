@@ -15,6 +15,7 @@
 #include "G4RunManager.hh"
 #endif
 
+#include "G4Version.hh"
 #include "G4UImanager.hh"
 
 #include "SLArVersion.hh"
@@ -27,6 +28,7 @@
 #include "SLArActionInitialization.hh"
 #include "SLArRunAction.hh"
 
+#include "G4HadronicParameters.hh"
 #include "G4GenericBiasingPhysics.hh"
 #include "G4ImportanceBiasing.hh"
 #include "G4VisExecutive.hh"
@@ -275,6 +277,9 @@ int main(int argc,char** argv)
 
 
   // Physics list
+#if defined(SLAR_USE_NUDEX) && G4VERSION_NUMBER >= 1140
+  G4HadronicParameters::Instance()->SetEnableNUDEX(true);
+#endif
   printf("Creating Phiscs Lists...\n");
   auto physicsList = new SLArPhysicsList(physName, do_cerenkov);
   // External background biasing option
