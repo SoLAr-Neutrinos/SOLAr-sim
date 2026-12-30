@@ -8,7 +8,7 @@
                 "flux" : {"val": 10, "unit": "Hz/cm2"}, 
                 "energy" : { "mode": "mono", "value" : {"val": 3.5, "unit": "MeV"} },
                 "direction" : {
-                "mode" : "isotropic"
+                "type" : "isotropic"
                 },
                 "vertex_gen" : {
                 "type" : "boxsurface", 
