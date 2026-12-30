@@ -21,7 +21,7 @@
         ],
         "corner_radius" : {"val" : 100, "unit" : "mm"}, 
         "thickness" : {"val" : 2.5, "unit" : "mm"}, 
-        "wall_distance" : {"val" : 50, "unit" : "cm"},
+        "wall_distance" : {"val" : 45, "unit" : "cm"},
         "spacing" : {"val" : 60, "unit" : "mm"}, 
         "height_long_side" : {"val" : 13, "unit" : "mm"},
         "height_short_side" : {"val" : 15, "unit" : "mm"}
@@ -44,7 +44,7 @@
         ],
         "corner_radius" : {"val" : 100, "unit" : "mm"}, 
         "thickness" : {"val" : 2.5, "unit" : "mm"}, 
-        "wall_distance" : {"val" : 50, "unit" : "cm"},
+        "wall_distance" : {"val" : 45, "unit" : "cm"},
         "spacing" : {"val" : 60, "unit" : "mm"}, 
         "height_long_side" : {"val" : 13, "unit" : "mm"},
         "height_short_side" : {"val" : 15, "unit" : "mm"}

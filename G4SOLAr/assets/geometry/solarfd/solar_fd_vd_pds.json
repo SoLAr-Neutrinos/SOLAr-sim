@@ -100,7 +100,7 @@
     "dimensions" : [
       {"name" : "dim_y", "val" : 1.10, "unit" : "cm"},
       {"name" : "dim_x", "val" : 14.00, "unit" :  "m"},
-      {"name" : "dim_z", "val" : 59.6, "unit" :  "m"}
+      {"name" : "dim_z", "val" : 60.00, "unit" :  "m"}
     ],
     "replication_data" : [
       {"replica_axis" : "x", "spacing" : {"val" : 80, "unit" : "cm"} }, 
@@ -190,7 +190,7 @@
     "dimensions" : [
       {"name" : "dim_y", "val" : 1.10, "unit" : "cm"},
       {"name" : "dim_x", "val" : 14.00, "unit" :  "m"},
-      {"name" : "dim_z", "val" : 59.6, "unit" :  "m"}
+      {"name" : "dim_z", "val" : 60.00, "unit" :  "m"}
     ],
     "replication_data" : [
       {"replica_axis" : "x", "spacing" : {"val" : 80, "unit" : "cm"} }, 
