@@ -4,7 +4,7 @@
 # @created     : mercoledì lug 06, 2022 15:51:36 CEST
 ######################################################################
 
-cmake_minimum_required(VERSION 3.4)
+cmake_minimum_required(VERSION 3.10)
 project(G4SOLAr_external) 
 
 list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS} 

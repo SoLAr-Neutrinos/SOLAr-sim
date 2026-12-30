@@ -1,6 +1,6 @@
 #----------------------------------------------------------------------------
 # Setup the project
-cmake_minimum_required(VERSION 3.4 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
 project(G4SOLAr)
 
 list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS}
