@@ -1088,10 +1088,10 @@ G4VPhysicalVolume* SLArDetectorConstruction::Construct()
   if (fOpDetCatalog.empty() == false) {
     for (auto& [id, opdet] : fOpDetCatalog) {
       if (opdet->GetOpDetType() == SLArOpticalDetector::EOpDetType::kSiPM) {
-        opdet->SetVisAttributes(1);
+        if (opdet->GetModLV()) opdet->SetVisAttributes(1);
       }
       else if (opdet->GetOpDetType() == SLArOpticalDetector::EOpDetType::kSuperCell) {
-        opdet->SetVisAttributes(2);
+        if (opdet->GetModLV()) opdet->SetVisAttributes(2);
       }
     }
   }
@@ -1170,6 +1170,7 @@ void SLArDetectorConstruction::ConstructSDandField()
   if (fOpDetCatalog.empty() == false) {
     for (auto& opdet : fOpDetCatalog) {
       if (opdet.second->GetOpDetType() == SLArOpticalDetector::EOpDetType::kSuperCell) {
+        if (opdet.second->GetModLV() == nullptr) continue;
         auto superCellSD
           = new SLArSuperCellSD(SDname="/pds/opdet_"+opdet.first, opdet.first+"_opdet_coll"); 
         SDman->AddNewDetector(superCellSD); 
