@@ -28,7 +28,7 @@ option(SLAR_EXTERNAL_PARTICLE "Define external background particle of interest" 
 option(SLAR_CRY_INTERFACE "Build interface to CRY cosmic shower generator" OFF)
 option(SLAR_RADSRC_INTERFACE "Build interface to RadSrc composite gamma spectrum generator" OFF)
 option(SLAR_USE_G4CASCADE "Use G4CASCADE for gamma cascade from n-capture" OFF)
-option(SLAR_USE_NUDEX "Use NuDex for for gamma cascade from n-capture" OFF)
+option(SLAR_USE_NUDEX "Use NuDEX for gamma cascade from n-capture" OFF)
 
 if (SLAR_PROFILE)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
@@ -52,11 +52,15 @@ if (SLAR_USE_G4CASCADE)
     message(FATAL_ERROR "G4CASCADE is not compatible with Geant4 > 11.1.3. Please use Geant4 <= 11.1.3")
   endif()
 endif()
-# if Geant4 is < 11.3.0 and NuDex is enabled, then return an error
-# NuDex is not compatible with Geant4 < 11.3.0
+# NuDEX is in Geant4 since 11.3.0, and FTFP_BERT_HP (the default physics list
+# of solar_sim) uses it only since 11.5.0
 if (SLAR_USE_NUDEX)
-  if (Geant4_VERSION VERSION_LESS "11.3.0")
-    message(FATAL_ERROR "NuDex is not compatible with Geant4 < 11.3.0. Please use Geant4 >= 11.3.0")
+  if (Geant4_VERSION VERSION_LESS "11.4.0")
+    message(FATAL_ERROR "SLAR_USE_NUDEX requires Geant4 >= 11.4.0 (found ${Geant4_VERSION})")
+  endif()
+  if (NOT "G4NUDEXLIB" IN_LIST Geant4_DATASETS AND NOT DEFINED ENV{G4NUDEXLIBDATA})
+    message(WARNING "G4NUDEXLIB dataset not found. Build Geant4 with "
+      "-DGEANT4_INSTALL_DATASETS_NUDEXLIB=ON or set G4NUDEXLIBDATA before running solar_sim")
   endif()
 endif()
 
