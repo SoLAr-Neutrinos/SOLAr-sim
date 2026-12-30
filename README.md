@@ -77,7 +77,7 @@ is advised to add the build directory to the executable PATH to be able to run
 the simulation more flexibly on your machine
 ```bash
 $ cd install
-$ export PATH=${PWD}:${PATH}/bin
+$ export PATH=${PATH}:${PWD}/bin
 ```
 
 The `solar_sim` executable can take the following inputs:
@@ -103,6 +103,26 @@ Passing only the `geometry` input, the application will open the user interface
 By default, the application will look for the material definitions
 in the `assets/materials/materials_db.json` file. One can set a different
 material database by passing the `-p` or `--materials` option.
+
+The geometry of a full detector is split over several `json` files (TPC, 
+cryostat, photon detection system, readout tiles, ...) that are tied together 
+by a `*_compose.json` file through `@include` directives. `solar_sim` does not 
+resolve these directives, so the geometry must first be merged into a single file 
+with [`jcompose`](https://github.com/dguff/jcompose), a small Python script 
+that requires `jq` (e.g. `sudo apt install jq`).
+
+
+After installing `jcompose`, one can then compose the geometry with
+```bash
+$ export JCONF_PATH=${PWD}/assets/geometry
+$ jcompose -o solar_fd.json assets/geometry/solarfd/solar_fd_compose.json
+```
+`JCONF_PATH` is the folder where `jcompose` looks for the included files, 
+subfolders included. The geometry must be composed again every time one of these 
+files is modified.
+
+If `solar_sim` stops with an error like `Expected: Array, got: Object` 
+while reading the geometry, it was most likely given a `*_compose.json` file directly.
 
 Primary generators are configured in dedicated `json` configuration files
 passed with the `-x` or `--generator` option or by using the 

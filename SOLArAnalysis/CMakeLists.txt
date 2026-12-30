@@ -6,7 +6,7 @@
 #                based on the semi-analytical model of light propagation
 ########################################################################
 
-cmake_minimum_required(VERSION 3.4)
+cmake_minimum_required(VERSION 3.10)
 project(SLArAnalysis)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)

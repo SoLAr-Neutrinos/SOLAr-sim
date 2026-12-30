@@ -1,6 +1,6 @@
 #----------------------------------------------------------------------------
 # Setup the project
-cmake_minimum_required(VERSION 3.4 FATAL_ERROR)
+cmake_minimum_required(VERSION 3.10 FATAL_ERROR)
 project(SOLArUtils LANGUAGES CXX C VERSION 0.3.0)
 
 list(APPEND CMAKE_PREFIX_PATH 

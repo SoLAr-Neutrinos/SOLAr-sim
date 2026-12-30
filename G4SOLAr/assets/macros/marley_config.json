@@ -22,7 +22,7 @@
       "vertex_gen" : {
         "type" : "bulk", 
         "config" : {
-          "volume" : "TPC11", 
+          "volume" : "TPC10", 
           "fiducial_fraction" : 0.80, 
           "avoid_daughters" : false
         }

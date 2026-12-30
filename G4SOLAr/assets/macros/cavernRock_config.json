@@ -5,7 +5,7 @@
     "config" : {
       "particle" : "neutron", 
       "n_particles" : 1,
-      "direction" : {"mode" : "isotropic"}, 
+      "direction" : {"type" : "isotropic"}, 
       "energy" : {
         "mode" : "ext_spectrum", 
         "energy_distribution" : {
