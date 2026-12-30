@@ -37,7 +37,7 @@
             "shape" : "Circle",
             "radius" : {"val" : 10, "unit" : "cm"},
             "center" : {"val" : [0, 0, -80], "unit" : "cm"},
-            "volume" : "TPC11", 
+            "volume" : "TPC10", 
             "rot1" : [1.0, 0.0, 0.0],
             "rot2" : [0.0, 1.0, 0.0]
           }
