@@ -4,6 +4,7 @@
  * @created     : mercoledì ago 10, 2022 12:21:15 CEST
  */
 
+#include <limits>
 #include <memory>
 #include "event/SLArEventTile.hh"
 
