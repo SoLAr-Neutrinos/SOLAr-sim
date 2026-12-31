@@ -9,15 +9,17 @@ integrating photosensitive devices (SiPMs) for the detection of scintillation li
 
 ## Prerequisites
 
-- **Core:** `Geant4` `v11.0` and `v11.1.pXX`, **compiled without `MULTI_THREAD` support**, 
-  `ROOT`
-  and respective dependencies (`cmake`, `g++`, `gcc`)
-- **Physics**: `SOLAr-sim` integrates by default the `G4CASCADE` package
-    for the simulation of gamma-ray cascades following neutron captures
+- **Core:** `Geant4` `v11`, **compiled without `MULTI_THREAD` support**, 
+  `ROOT` and respective dependencies (`cmake`, `g++`, `gcc`)
+- **Physics**: `SOLAr-sim` can integrate specific physics libraries for the accurate description of gamma cascade followin neutron capture. 
+    For Geant4 versions prior v11.2.0 (i.e., from v11.0.0 to v11.1.03) it can integrate 
+    the `G4CASCADE` package
     (L. Weimer, M. Lai, E. Ellingwood & S. Westerdale, arXiv:2408.02774 [physics.comp-ph] 2024, 
    [github repo](https://github.com/UCRDarkMatter/CASCADE)). 
-   Users can also choose to not use this package by setting the 
-   `SLAR_USE_G4CASCADE` flag to `OFF` in the `cmake` command line.
+     For more recent versions of Geant4 (> v11.4.0), it can use the NuDEX library
+    (E. Mendoza et al., Nucl. Instr. Meth. A 1047, 167894 (2023)). 
+    Users can choose which package to use at build time using the cmake option 
+    `SLAR_USE_NUDEX=ON[OFF]` or `SLAR_USE_G4CASCADE=ON[OFF]`.
 - **Generators:** `SOLAr-sim` integrates some external events generators that
   are relevant for the physics goal of the project. 
   * **MARLEY**: Low-energy neutrino interactions in LAr 
