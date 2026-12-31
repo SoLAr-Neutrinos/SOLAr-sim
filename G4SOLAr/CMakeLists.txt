@@ -25,6 +25,8 @@ endif()
 option(SLAR_PROFILE "Enbale profiling with gprof" OFF)
 option(SLAR_EXTERNAL "Build code with special external background features" OFF)
 option(SLAR_EXTERNAL_PARTICLE "Define external background particle of interest" OFF)
+option(SLAR_MARLEY_INTERFACE "Build interface to MARLEY neutrino generator" ON)
+option(SLAR_BXDECAY0_INTERFACE "Build interface to BxDecay0 radioactive decay generator" ON)
 option(SLAR_CRY_INTERFACE "Build interface to CRY cosmic shower generator" OFF)
 option(SLAR_RADSRC_INTERFACE "Build interface to RadSrc composite gamma spectrum generator" OFF)
 option(SLAR_USE_G4CASCADE "Use G4CASCADE for gamma cascade from n-capture" OFF)
@@ -115,37 +117,38 @@ if(NOT RAPIDJSON_DIR)
 endif()
 find_package(RapidJSON REQUIRED PATHS ${RAPIDJSON_DIR} NO_DEFAULT_PATH)
 
-# 2. BxDecay0
-if(NOT BXDECAY0_DIR)
-  set(BXDECAY0_DIR "${SOLARSIM_EXT_DIR}/bxdecay0")
-endif()
-find_package(BxDecay0 REQUIRED COMPONENTS Geant4 CONFIG PATHS ${BXDECAY0_DIR} NO_DEFAULT_PATH)
-
-if(BxDecay0_FOUND)
-  message(STATUS "BxDecay0 found: include at ${BxDecay0_INCLUDE_DIR}")
-  list(APPEND CMAKE_PREFIX_PATH ${BXDECAY0_DIR})
-endif()
 if (RapidJSON_FOUND)
   message(STATUS "RapidJSON found: include at ${RapidJSON_INCLUDE_DIR}")
 endif()
 
-# 3. MARLEY
-if(NOT MARLEY_DIR)
-  set(MARLEY_DIR "${SOLARSIM_EXT_DIR}/marley")
+# 2. BxDecay0 [optional]
+if (SLAR_BXDECAY0_INTERFACE)
+  if(NOT BXDECAY0_DIR)
+    set(BXDECAY0_DIR "${SOLARSIM_EXT_DIR}/bxdecay0")
+  endif()
+  find_package(BxDecay0 REQUIRED COMPONENTS Geant4 CONFIG PATHS ${BXDECAY0_DIR} NO_DEFAULT_PATH)
+  message(STATUS "BxDecay0 found: include at ${BxDecay0_INCLUDE_DIR}")
+  list(APPEND CMAKE_PREFIX_PATH ${BXDECAY0_DIR})
+else()
+  message(STATUS "Building without BxDecay0 interface")
 endif()
 
-find_library(MARLEY
-  NAMES MARLEY
-  PATHS "${MARLEY_DIR}/build"
-  REQUIRED
-  NO_DEFAULT_PATH
-  )
-find_library(MARLEY_ROOT
-  NAMES MARLEY_ROOT
-  PATHS "${MARLEY_DIR}/build"
-  REQUIRED
-  NO_DEFAULT_PATH
-  )
+# 3. MARLEY (v2.1 or later) [optional]
+# MARLEY_DIR can be either the installation prefix or the folder containing 
+# MARLEYConfig.cmake. After find_package it always points to the latter.
+if (SLAR_MARLEY_INTERFACE)
+  find_package(MARLEY 2.1 REQUIRED CONFIG
+    PATHS "${MARLEY_DIR}" "${SOLARSIM_EXT_DIR}/marley" NO_DEFAULT_PATH)
+  get_target_property(MARLEY_DEFINITIONS MARLEY::MARLEY INTERFACE_COMPILE_DEFINITIONS)
+  if (NOT "USE_ROOT" IN_LIST MARLEY_DEFINITIONS)
+    message(FATAL_ERROR "MARLEY at ${MARLEY_DIR} was built without ROOT support, "
+      "which is required by SOLAr-sim")
+  endif()
+  get_filename_component(MARLEY_LIB_DIR "${MARLEY_DIR}/../.." ABSOLUTE)
+  message(STATUS "MARLEY ${MARLEY_VERSION} found: ${MARLEY_DIR}")
+else()
+  message(STATUS "Building without MARLEY interface")
+endif()
 
 # 4. G4CASCADE
 if (SLAR_USE_G4CASCADE)
@@ -157,7 +160,6 @@ endif()
 #
 include_directories(
   ${BxDecay0_INCLUDE_DIR}
-  ${MARLEY_DIR}/include
   ${RapidJSON_INCLUDE_DIR}
   ${Geant4_INCLUDE_DIR}
   ${ROOT_INCLUDE_DIRS}
@@ -227,9 +229,13 @@ target_link_libraries(solar_sim PRIVATE
   SLArMCEventReadout
   SLArGenRecords
   SLArReadoutSystemConfig
-  BxDecay0::BxDecay0 BxDecay0::BxDecay0_Geant4
-  ${MARLEY} ${MARLEY_ROOT}
 )
+if (SLAR_BXDECAY0_INTERFACE)
+  target_link_libraries(solar_sim PRIVATE BxDecay0::BxDecay0 BxDecay0::BxDecay0_Geant4)
+endif()
+if (SLAR_MARLEY_INTERFACE)
+  target_link_libraries(solar_sim PRIVATE MARLEY::MARLEY)
+endif()
 if (SLAR_CRY_INTERFACE)
   target_link_libraries(solar_sim PRIVATE ${CRY_LIBRARIES})
 endif()
@@ -281,6 +287,8 @@ target_compile_definitions(solar_sim
   $<$<BOOL:${SLAR_USE_NUDEX}>:SLAR_USE_NUDEX>
   $<$<BOOL:${SLAR_USE_G4CASCADE}>:SLAR_USE_CASCADE>
   $<$<BOOL:${SLAR_EXTERNAL}>:SLAR_EXTERNAL>
+  $<$<BOOL:${SLAR_MARLEY_INTERFACE}>:SLAR_MARLEY>
+  $<$<BOOL:${SLAR_BXDECAY0_INTERFACE}>:SLAR_BXDECAY0>
   $<$<BOOL:${SLAR_CRY_INTERFACE}>:SLAR_CRY>
   $<$<BOOL:${SLAR_RADSRC_INTERFACE}>:SLAR_RADSRC>
   SLAR_EXTERNAL_PARTICLE="${SLAR_EXTERNAL_PARTICLE}"
@@ -288,11 +296,13 @@ target_compile_definitions(solar_sim
   "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\""
   )
 
-list(APPEND SOLARSIM_RPATH
-  "${SOLARSIM_LIB_DIR}"
-  "${BXDECAY0_DIR}/lib"
-  "${BXDECAY0_DIR}/lib64"
-  "${MARLEY_DIR}/build")
+list(APPEND SOLARSIM_RPATH "${SOLARSIM_LIB_DIR}")
+if (SLAR_BXDECAY0_INTERFACE)
+  list(APPEND SOLARSIM_RPATH "${BXDECAY0_DIR}/lib" "${BXDECAY0_DIR}/lib64")
+endif()
+if (SLAR_MARLEY_INTERFACE)
+  list(APPEND SOLARSIM_RPATH "${MARLEY_LIB_DIR}")
+endif()
 
 set_target_properties(solar_sim PROPERTIES
   INSTALL_RPATH "${SOLARSIM_RPATH}"

@@ -52,12 +52,18 @@ namespace gen {
   class SLArGENIEGeneratorAction;//--JM
 
 
+#ifdef SLAR_BXDECAY0
   namespace bxdecay0_g4 {
     class SLArDecay0GeneratorAction;
   }
+#endif
+
+#ifdef SLAR_MARLEY
   namespace marley {
     class SLArMarleyGeneratorAction;
   }
+#endif
+
 #ifdef SLAR_CRY
   namespace cry {
     class SLArCRYGeneratorAction;

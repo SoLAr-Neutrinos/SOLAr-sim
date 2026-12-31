@@ -6,3 +6,11 @@ if (SLAR_USE_NUDEX)
     LABELS "physics;nudex"
     TIMEOUT 1800)
 endif()
+
+if (SLAR_MARLEY_INTERFACE)
+  add_test(NAME marley_events
+    COMMAND ${CMAKE_CURRENT_SOURCE_DIR}/marley/run_marley_test.sh ${CMAKE_INSTALL_PREFIX} 3000)
+  set_tests_properties(marley_events PROPERTIES
+    LABELS "physics;marley"
+    TIMEOUT 1800)
+endif()

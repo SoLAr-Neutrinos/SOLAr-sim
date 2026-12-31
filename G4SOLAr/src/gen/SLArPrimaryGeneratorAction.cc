@@ -12,11 +12,15 @@
 #include "SLArBoxSurfaceVertexGenerator.hh"
 #include "SLArPGunGeneratorAction.hh"
 #include "SLArPBombGeneratorAction.hh"
-#include "SLArMarleyGeneratorAction.hh"
-#include "SLArDecay0GeneratorAction.hh"
 #include "SLArExternalGeneratorAction.hh"
 //#include "SLArBackgroundGeneratorAction.hh"
 #include "SLArGENIEGeneratorAction.hh"
+#ifdef SLAR_MARLEY
+#include "SLArMarleyGeneratorAction.hh"
+#endif
+#ifdef SLAR_BXDECAY0
+#include "SLArDecay0GeneratorAction.hh"
+#endif
 #ifdef SLAR_CRY
 #include "SLArCRYGeneratorAction.hh"
 #endif
@@ -185,20 +189,30 @@ void SLArPrimaryGeneratorAction::AddGenerator(const rapidjson::Value& jgen) {
 
     case (kDecay0) : 
       {
+#ifdef SLAR_BXDECAY0
         auto gen = new bxdecay0_g4::SLArDecay0GeneratorAction(label); 
         gen->SourceConfiguration( jgen["config"] ); 
         gen->Configure();
         this_gen = gen; 
         break;
+#else
+        throw std::invalid_argument("SOLAr-sim was built without BxDecay0. "
+            "Rebuild with -DSLAR_BXDECAY0_INTERFACE=ON to use the \"decay0\" generator."); 
+#endif
       }
 
     case (kMarley) : 
       {
+#ifdef SLAR_MARLEY
         auto gen = new marley::SLArMarleyGeneratorAction(label); 
         gen->SourceConfiguration( jgen["config"] ); 
         gen->Configure();
         this_gen = gen;
         break;
+#else
+        throw std::invalid_argument("SOLAr-sim was built without MARLEY. "
+            "Rebuild with -DSLAR_MARLEY_INTERFACE=ON to use the \"marley\" generator."); 
+#endif
       }
 
     case (kExternalGen) : 
@@ -273,14 +287,18 @@ SLArPrimaryGeneratorAction::~SLArPrimaryGeneratorAction()
         SLArPBombGeneratorAction* local = (SLArPBombGeneratorAction*)gen.second;
         delete local;
       }
+#ifdef SLAR_BXDECAY0
       else if (igen == kDecay0) {
         auto local = (bxdecay0_g4::SLArDecay0GeneratorAction*)gen.second;
         delete local;
       }
+#endif
+#ifdef SLAR_MARLEY
       else if (igen == kMarley) {
         auto local = (marley::SLArMarleyGeneratorAction*)gen.second;
         delete local;
       }
+#endif
       //else if (igen == kBackground) {
         //auto local = (SLArBackgroundGeneratorAction*)gen.second;
         //delete local;

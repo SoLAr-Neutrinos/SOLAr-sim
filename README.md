@@ -22,9 +22,11 @@ integrating photosensitive devices (SiPMs) for the detection of scintillation li
     `SLAR_USE_NUDEX=ON[OFF]` or `SLAR_USE_G4CASCADE=ON[OFF]`.
 - **Generators:** `SOLAr-sim` integrates some external events generators that
   are relevant for the physics goal of the project. 
-  * **MARLEY**: Low-energy neutrino interactions in LAr 
-  (S. Gardiner, _Comput.Phys.Commun._ 269:108123 (2021). arXiv:2101.11867)
-  * **BxDecay0**: Generic radioactive decay generator, with the possibility 
+  * **MARLEY** (v2.1 or later): [on by default, disable with `-DSLAR_MARLEY_INTERFACE=OFF`] 
+  Low-energy neutrino interactions in LAr 
+  (S. Gardiner, _Comput.Phys.Commun._ 269:108123 (2021). arXiv:2101.11867; 
+  S. Gardiner _et al._, arXiv:2604.26801 (2026) for the v2 CC model)
+  * **BxDecay0**: [on by default, disable with `-DSLAR_BXDECAY0_INTERFACE=OFF`] Generic radioactive decay generator, with the possibility 
   of producing neutrinoless *ββ*-decay final states
   (F. Mauger & V. Tretyak, [github repo](https://github.com/BxCppDev/bxdecay0))
   * **CRY**: [optional] Cosmic-ray shower generator

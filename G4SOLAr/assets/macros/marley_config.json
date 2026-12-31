@@ -10,15 +10,16 @@
       "energy" : {
         "mode" : "custom", 
         "label" : "histogram", 
-        "E_bin_lefts" : [5,10],
-        "weights" : [1.0,1.0],
-        "Emax" : 20
+        "E_bin_lefts" : [5.0],
+        "weights" : [1.0],
+        "Emax" : 15.0
       }, 
+      "weight_flux" : false,
       "target" : {
         "nuclides" : [1000180400],
         "atom_fractions" : [1.0]
       },
-      "reactions" : ["ve40ArCC_Bhattacharya2009.react"], 
+      "reactions" : ["ve40ArCC_HF-CRPA.react", "ve40ArCC_Bhattacharya2009-Discrete.react"], 
       "vertex_gen" : {
         "type" : "bulk", 
         "config" : {
