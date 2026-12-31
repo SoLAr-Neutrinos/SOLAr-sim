@@ -348,4 +348,8 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cmake/${PROJECT_NAME}ConfigVersion.cm
   DESTINATION ${SOLARSIM_INSTALL_CMAKE_DIR}
 )
 
-
+# Tests (disable with -DBUILD_TESTING=OFF)
+include(CTest)
+if (BUILD_TESTING)
+  add_subdirectory(tests)
+endif()
