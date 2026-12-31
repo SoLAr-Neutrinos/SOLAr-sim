@@ -228,7 +228,7 @@ void marley_test()
         Form("%s: %zu of %zu good events, total kinetic energy from %.1f to %.1f MeV",
           name.Data(), good, events.size(), emin_found, emax_found));
   };
-  check_spectrum("example configuration", example, 20. - kQ);
+  check_spectrum("example configuration", example, 15. - kQ);
 
   output.Write();
   printf("ANALYSIS DONE\n");
