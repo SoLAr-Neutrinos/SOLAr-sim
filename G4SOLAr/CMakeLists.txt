@@ -27,7 +27,8 @@ option(SLAR_EXTERNAL "Build code with special external background features" OFF)
 option(SLAR_EXTERNAL_PARTICLE "Define external background particle of interest" OFF)
 option(SLAR_CRY_INTERFACE "Build interface to CRY cosmic shower generator" OFF)
 option(SLAR_RADSRC_INTERFACE "Build interface to RadSrc composite gamma spectrum generator" OFF)
-option(SLAR_USE_G4CASCADE "Use G4CASCADE for hadronic interactions" ON)
+option(SLAR_USE_G4CASCADE "Use G4CASCADE for gamma cascade from n-capture" OFF)
+option(SLAR_USE_NUDEX "Use NuDEX for gamma cascade from n-capture" OFF)
 
 if (SLAR_PROFILE)
   set(CMAKE_CXX_FLAGS "${CMAKE_CXX_FLAGS} -pg")
@@ -44,6 +45,25 @@ if(WITH_GEANT4_UIVIS)
 else()
   find_package(Geant4 REQUIRED)
 endif()
+# if Geant4 is > 11.1.3 and G4CASCADE is enabled, then return an error 
+# G4CASCADE is not compatible with Geant4 > 11.1.3
+if (SLAR_USE_G4CASCADE)
+  if (Geant4_VERSION VERSION_GREATER "11.1.3")
+    message(FATAL_ERROR "G4CASCADE is not compatible with Geant4 > 11.1.3. Please use Geant4 <= 11.1.3")
+  endif()
+endif()
+# NuDEX is in Geant4 since 11.3.0, and FTFP_BERT_HP (the default physics list
+# of solar_sim) uses it only since 11.5.0
+if (SLAR_USE_NUDEX)
+  if (Geant4_VERSION VERSION_LESS "11.4.0")
+    message(FATAL_ERROR "SLAR_USE_NUDEX requires Geant4 >= 11.4.0 (found ${Geant4_VERSION})")
+  endif()
+  if (NOT "G4NUDEXLIB" IN_LIST Geant4_DATASETS AND NOT DEFINED ENV{G4NUDEXLIBDATA})
+    message(WARNING "G4NUDEXLIB dataset not found. Build Geant4 with "
+      "-DGEANT4_INSTALL_DATASETS_NUDEXLIB=ON or set G4NUDEXLIBDATA before running solar_sim")
+  endif()
+endif()
+
 
 find_package(ROOT REQUIRED COMPONENTS RIO Core)
 
@@ -257,10 +277,12 @@ endif()
 target_compile_definitions(solar_sim 
   PUBLIC 
   $<$<CONFIG:Debug>:SLAR_DEBUG>
-  $<$<STREQUAL:${Geant4_gdml_FOUND},ON>:SLAR_GDML>
-  $<$<STREQUAL:${SLAR_EXTERNAL},ON>:SLAR_EXTERNAL>
-  $<$<STREQUAL:${SLAR_CRY_INTERFACE},ON>:SLAR_CRY>
-  $<$<STREQUAL:${SLAR_RADSRC_INTERFACE},ON>:SLAR_RADSRC>
+  $<$<BOOL:${Geant4_gdml_FOUND}>:SLAR_GDML>
+  $<$<BOOL:${SLAR_USE_NUDEX}>:SLAR_USE_NUDEX>
+  $<$<BOOL:${SLAR_USE_G4CASCADE}>:SLAR_USE_CASCADE>
+  $<$<BOOL:${SLAR_EXTERNAL}>:SLAR_EXTERNAL>
+  $<$<BOOL:${SLAR_CRY_INTERFACE}>:SLAR_CRY>
+  $<$<BOOL:${SLAR_RADSRC_INTERFACE}>:SLAR_RADSRC>
   SLAR_EXTERNAL_PARTICLE="${SLAR_EXTERNAL_PARTICLE}"
   PRIVATE
   "-DGIT_COMMIT_HASH=\"${GIT_COMMIT_HASH}\""
@@ -326,4 +348,8 @@ install(FILES "${CMAKE_CURRENT_BINARY_DIR}/cmake/${PROJECT_NAME}ConfigVersion.cm
   DESTINATION ${SOLARSIM_INSTALL_CMAKE_DIR}
 )
 
-
+# Tests (disable with -DBUILD_TESTING=OFF)
+include(CTest)
+if (BUILD_TESTING)
+  add_subdirectory(tests)
+endif()

@@ -38,5 +38,10 @@ if (SLAR_USE_G4CASCADE)
   add_subdirectory( cascade )
 endif()
 
+if (SLAR_USE_NUDEX)
+  list(APPEND SLAR_PHYSICS_HEADERS "${SLAR_PHYSICS_INCLUDE_DIR}/SLArNuDEXSetup.hh")
+  list(APPEND SLAR_PHYSICS_SOURCES "${SLAR_PHYSICS_SOURCE_DIR}/SLArNuDEXSetup.cc")
+endif()
+
 set(solarsim_headers ${solarsim_headers} ${SLAR_PHYSICS_HEADERS} PARENT_SCOPE)
 set(solarsim_sources ${solarsim_sources} ${SLAR_PHYSICS_SOURCES} PARENT_SCOPE)

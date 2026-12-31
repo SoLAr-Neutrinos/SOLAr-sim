@@ -4,6 +4,7 @@
  * @created     Mon Jun 19, 2023 18:11:25 CEST
  */
 
+#include <memory>
 #include <sstream>
 #include <regex>
 #include <getopt.h>
@@ -26,6 +27,9 @@
 #include "detector/SLArDetectorConstruction.hh"
 #include "SLArActionInitialization.hh"
 #include "SLArRunAction.hh"
+#ifdef SLAR_USE_NUDEX
+#include "SLArNuDEXSetup.hh"
+#endif
 
 #include "G4GenericBiasingPhysics.hh"
 #include "G4ImportanceBiasing.hh"
@@ -78,8 +82,10 @@ namespace {
 //....oooOO0OOooo........oooOO0OOooo........oooOO0OOooo........oooOO0OOooo......
 int main(int argc,char** argv)
 {
+#ifdef SLAR_USE_CASCADE
   // export G4CASCADE data path
   setenv("CAPGAM_DATA_DIR", G4CASCADE_DATA_DIR, 1);
+#endif
 
   G4String macro;
   G4String session;
@@ -275,6 +281,16 @@ int main(int argc,char** argv)
 
 
   // Physics list
+#ifdef SLAR_USE_NUDEX
+  // Enables NuDEX and sets its cascade seed. Must precede the physics list
+  std::unique_ptr<SLArNuDEXSetup> nudex;
+  if (physName.find("HP") != std::string::npos || 
+      physName.find("Shielding") != std::string::npos) {
+    nudex = std::make_unique<SLArNuDEXSetup>(myseed);
+  } else {
+    printf("solar_sim: %s is not an HP physics list, NuDEX is not used\n", physName.c_str());
+  }
+#endif
   printf("Creating Phiscs Lists...\n");
   auto physicsList = new SLArPhysicsList(physName, do_cerenkov);
   // External background biasing option
@@ -312,6 +328,13 @@ int main(int argc,char** argv)
   //
   printf("RunManager initialization...\n");
   runManager->Initialize();
+
+#ifdef SLAR_USE_NUDEX
+  if (nudex && !SLArNuDEXSetup::IsActive()) {
+    G4Exception("solar_sim", "NuDEX05", FatalException,
+        ("Physics list " + physName + " does not use NuDEX for neutron capture").c_str());
+  }
+#endif
 
   if (generator_file.empty() == false) {
     gen::SLArPrimaryGeneratorAction* gen = 
