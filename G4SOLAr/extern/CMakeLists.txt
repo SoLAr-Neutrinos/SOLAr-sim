@@ -46,7 +46,7 @@ ExternalProject_Add("bxdecay0"
   BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/bxdecay0-build
   INSTALL_DIR     ${CMAKE_INSTALL_PREFIX}/bxdecay0
   GIT_REPOSITORY "https://github.com/BxCppDev/bxdecay0.git"
-  GIT_TAG "develop"
+  GIT_TAG "1.2.2"
   UPDATE_DISCONNECTED 0
   CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}/bxdecay0 -DBXDECAY0_WITH_GEANT4_EXTENSION="ON" -DGeant4_DIR="${Geant4_DIR}"
   BUILD_COMMAND cmake --build . -j 4
