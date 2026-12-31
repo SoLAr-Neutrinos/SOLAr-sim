@@ -8,7 +8,7 @@
   seed: 12345,
   direction: {x:0.0 , y:0.0 , z:1.0},
   target: {nuclides:[1000180400] , atom_fractions:[1.0]},
-    reactions: ["ve40ArCC_Bhattacharya2009.react"],
+    reactions: ["ve40ArCC_HF-CRPA.react", "ve40ArCC_Bhattacharya2009-Discrete.react"],
     source: {
       type: "monoenergetic",
       neutrino: "ve",

@@ -11,8 +11,13 @@ list(APPEND CMAKE_PREFIX_PATH $ENV{ROOTSYS}
   CMAKE_LIBRARY_OUTPUT_DIRECTORY)
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS 1)
-set(CMAKE_CXX_STANDARD 14)
+set(CMAKE_CXX_STANDARD 17)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
+
+# Choose which external generators should be installed. The names match the 
+# options used to configure SOLAr-sim
+option(SLAR_MARLEY_INTERFACE "Install MARLEY" ON)
+option(SLAR_BXDECAY0_INTERFACE "Install BxDecay0" ON)
 
 find_package(Geant4 REQUIRED)
 find_package(ROOT REQUIRED COMPONENTS RIO Core)
@@ -35,6 +40,7 @@ ExternalProject_Add("rapidjson"
   INSTALL_COMMAND cmake --install .
   )
 
+if (SLAR_BXDECAY0_INTERFACE)
 ExternalProject_Add("bxdecay0"
   SOURCE_DIR ${PROJECT_SOURCE_DIR}/src/bxdecay0
   BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/bxdecay0-build
@@ -46,15 +52,18 @@ ExternalProject_Add("bxdecay0"
   BUILD_COMMAND cmake --build . -j 4
   INSTALL_COMMAND cmake --install .
   )
+endif()
 
+if (SLAR_MARLEY_INTERFACE)
 ExternalProject_Add("marley"
-  SOURCE_DIR ${CMAKE_INSTALL_PREFIX}/marley
-  BINARY_DIR ${CMAKE_INSTALL_PREFIX}/marley/build
-  GIT_REPOSITORY "https://github.com/njlane314/marley.git"
-  GIT_TAG "main"
+  SOURCE_DIR ${PROJECT_SOURCE_DIR}/src/marley
+  BINARY_DIR ${CMAKE_CURRENT_BINARY_DIR}/marley-build
+  INSTALL_DIR     ${CMAKE_INSTALL_PREFIX}/marley
+  GIT_REPOSITORY "https://github.com/MARLEY-MC/marley.git"
+  GIT_TAG "v2.1.0"
   UPDATE_DISCONNECTED 0
-  CONFIGURE_COMMAND cmake -E echo "MARLEY: Skipping configure command"
-  BUILD_COMMAND make -j4
-  INSTALL_COMMAND cmake -E echo "MARLEY: Skipping install step"
+  CMAKE_ARGS -DCMAKE_INSTALL_PREFIX=${CMAKE_INSTALL_PREFIX}/marley -DCMAKE_BUILD_TYPE=Release -DROOT_FIND_MODE=cmake -DROOT_DIR=${ROOT_DIR}
+  BUILD_COMMAND cmake --build . -j 4
+  INSTALL_COMMAND cmake --install .
   )
-
+endif()

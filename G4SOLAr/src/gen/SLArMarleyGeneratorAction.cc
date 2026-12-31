@@ -29,11 +29,15 @@
 #include "G4PrimaryVertex.hh"
 #include "G4RunManager.hh"
 #include "G4RandomTools.hh"
+#include "G4SystemOfUnits.hh"
 
-#include "marley/Event.hh"
-#include "marley/Particle.hh"
-#include "marley/RootJSONConfig.hh"
+#include "marley/JSONConfig.hh"
+#include "marley/hepmc3_utils.hh"
 #include "marley/marley_root.hh"
+
+#include "HepMC3/GenEvent.h"
+#include "HepMC3/GenParticle.h"
+#include "HepMC3/GenVertex.h"
 
 #include "SLArRootUtilities.hh"
 #include "SLArAnalysisManager.hh"
@@ -57,15 +61,7 @@ namespace gen {
 namespace marley {
 SLArMarleyGeneratorAction::SLArMarleyGeneratorAction(const G4String label) 
   : SLArBaseGenerator(label)
-{
-  fHalfLifeTable = {
-        //{ 0.0298299*CLHEP::MeV, 4.25*CLHEP::ns },
-        //{ 0.800143*CLHEP::MeV, 0.26*CLHEP::ps },
-        { 1.64364*CLHEP::MeV, 0.336*CLHEP::us },
-        //{ 1.95907*CLHEP::MeV, 0.54*CLHEP::ps },
-        //{ 2.010368*CLHEP::MeV, 0.32*CLHEP::ps },
-    };
-}
+{}
 
 void SLArMarleyGeneratorAction::SetupMarleyGen() 
 {
@@ -172,14 +168,10 @@ void SLArMarleyGeneratorAction::SetupMarleyGen()
   }
   tmp_file.close();
 
-  ::marley::RootJSONConfig config( marley_cfg_path.data() ); 
+  ::marley::JSONConfig config( marley_cfg_path.data() ); 
 
   fMarleyGenerator = config.create_generator();
   //fMarleyGenerator.reseed( run_seed ); 
-}
-
-double SLArMarleyGeneratorAction::SampleDecayTime(const double half_life) const  {
-  return CLHEP::RandExponential::shoot( half_life / log(2) ); 
 }
 
 void SLArMarleyGeneratorAction::GeneratePrimaries(G4Event* anEvent)
@@ -217,69 +209,46 @@ void SLArMarleyGeneratorAction::GeneratePrimaries(G4Event* anEvent)
   }
 
   fMarleyGenerator.set_neutrino_direction(dir); 
-  // Generate a new MARLEY event using the owned marley::Generator object
-  ::marley::Event ev = fMarleyGenerator.create_event();
+  // Generate a new MARLEY event (HepMC3 record) using the owned marley::Generator
+  const auto ev = fMarleyGenerator.create_event();
 
-  for (const auto &ip : ev.get_initial_particles()) {
-    const int fabs_pdg = fabs( ip->pdg_code() );
-    if ( fabs_pdg == 12 || fabs_pdg == 14 || fabs_pdg == 16 ) {
-      double total_energy = ip->total_energy();
-      fConfig.ene_config.energy_tmp = ip->kinetic_energy();
-    }
-  }
+  // Conversion factors from the event units to the Geant4 ones
+  const double k_mom = (ev->momentum_unit() == HepMC3::Units::GEV) ? CLHEP::GeV : CLHEP::MeV;
+  const double k_len = (ev->length_unit() == HepMC3::Units::CM) ? CLHEP::cm : CLHEP::mm;
+
+  const auto projectile = ::marley_hepmc3::get_projectile( *ev );
+  fConfig.ene_config.energy_tmp = 
+    (projectile->momentum().e() - projectile->generated_mass()) * k_mom;
 
   auto& record = gen_records.AddRecord( GetGeneratorEnum(), GetLabel() ); 
   SetGenRecord( record ); 
 
-  // Get nuclear cascade info
-  const auto& marley_cascades = ev.get_cascade_levels(); 
-  const int marley_residue_pdg = ev.residue().pdg_code(); 
+  // Loop over each of the final particles in the MARLEY event, creating 
+  // a primary vertex for each of them
+  const auto final_particles = ::marley_hepmc3::get_particles_with_status(
+      ::marley_hepmc3::NUHEPMC_FINAL_STATE_STATUS, *ev );
 
-  // Loop over each of the final particles in the MARLEY event
-  size_t particle_idx = 0; 
-  size_t cascade_idx = 0; 
-  std::vector<G4PrimaryVertex*> primary_vertices;
+  for ( const auto& fp : final_particles ) {
+    const auto& mom = fp->momentum();
+    G4PrimaryParticle* particle = new G4PrimaryParticle( fp->pid(),
+        mom.px()*k_mom, mom.py()*k_mom, mom.pz()*k_mom, mom.e()*k_mom );
+    particle->SetCharge( ::marley_hepmc3::get_particle_charge( *fp ) );
 
-  for ( const auto& fp : ev.get_final_particles() ) {
-
-    // Convert each one from a marley::Particle into a G4PrimaryParticle.
-    // Do this by first setting the PDG code and the 4-momentum components.
-    G4PrimaryParticle* particle = new G4PrimaryParticle( fp->pdg_code(),
-      fp->px(), fp->py(), fp->pz(), fp->total_energy() );
-    auto vertex = new G4PrimaryVertex(vtx, time_reference); 
-
-    // Also set the charge of the G4PrimaryParticle appropriately
-    particle->SetCharge( fp->charge() );
-
-    if (particle_idx > 1 && 
-        marley_residue_pdg == 1000190400 && 
-        cascade_idx < ev.get_cascade_levels().size()) {
-      const auto& excited_state = marley_cascades[cascade_idx]->energy();
-
-      auto iter = fHalfLifeTable.find(excited_state);
-      if (iter != fHalfLifeTable.end()) {
-        double decay_time = SampleDecayTime(iter->second);
-        vertex->SetT0(time_reference + decay_time);
-#ifdef SLAR_DEBUG
-        std::cout << "Decay time: " << decay_time << std::endl;
-        std::cout << "Energy: " << excited_state << std::endl;
-#endif
-      }
-      cascade_idx++;
+    // MARLEY samples the emission time of each de-excitation product from the 
+    // width (half-life) of the parent state. The time is stored as c*t, is 
+    // relative to the neutrino interaction and accumulates along the cascade.
+    G4double emission_time = 0.0;
+    if ( const auto production_vtx = fp->production_vertex() ) {
+      emission_time = production_vtx->position().t() * k_len / CLHEP::c_light;
     }
-    
+
+#ifdef SLAR_DEBUG
+    printf("SLArMarleyGeneratorAction: PDG %i emitted at t = %g ns\n", 
+        fp->pid(), emission_time / CLHEP::ns);
+#endif
+
+    auto vertex = new G4PrimaryVertex(vtx, time_reference + emission_time); 
     vertex->SetPrimary(particle); 
-    primary_vertices.push_back(vertex); 
-
-    // Add the fully-initialized G4PrimaryParticle to the primary vertex
-    particle_idx++; 
-  }
-
-
-  // The primary vertex has been fully populated with all final-state particles
-  // from the MARLEY event. Add it to the G4Event object so that Geant4 can
-  // begin tracking the particles through the simulated geometry.
-  for (const auto& vertex : primary_vertices) {
     anEvent->AddPrimaryVertex( vertex );
   }
 }

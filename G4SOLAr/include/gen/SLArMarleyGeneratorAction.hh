@@ -18,7 +18,7 @@
 
 // Standard library includes
 #include <string>
-#include <map>
+#include <vector>
 
 // Geant4 includes
 #include <G4VUserPrimaryGeneratorAction.hh>
@@ -72,9 +72,7 @@ class SLArMarleyGeneratorAction : public SLArBaseGenerator
     // MARLEY event generator object
     MarleyConfig_t fConfig;
     ::marley::Generator fMarleyGenerator;
-    std::map<double, double> fHalfLifeTable;
     std::unique_ptr<TH2F> fOscillogram;
-    double SampleDecayTime(const double half_life) const;
 };
 }
 }
